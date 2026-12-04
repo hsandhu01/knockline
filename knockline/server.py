@@ -31,7 +31,11 @@ def make_server(port=4220, session=None):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                # Navigating away can close an in-flight static asset response.
+                pass
 
         def log_message(self, *args):
             pass
