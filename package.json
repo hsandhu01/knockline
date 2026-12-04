@@ -1,0 +1,10 @@
+{
+  "name": "knockline",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "python3 -m knockline serve --port 4220",
+    "test": "python3 -m unittest discover -s tests -v",
+    "build": "python3 scripts/build.py"
+  }
+}

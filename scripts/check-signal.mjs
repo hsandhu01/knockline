@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import{readFile}from'node:fs/promises';
+import{verifySession,analyze,digestSamples}from'../web/verify.mjs';
+const data=JSON.parse(await readFile(new URL('../web/demo.json',import.meta.url),'utf8'));
+let captures=0;
+for(const source of data.sessions){const session=await verifySession({schema:'knockline-session-v1',session:source});
+ for(let i=0;i<source.events.length;i++){const reference=source.events[i].analysis,actual=session.events[i].analysis;
+  for(const key of ['peak_g','rms_g','duration_s','effective_rate_hz','dominant_hz'])assert.ok(Math.abs(reference[key]-actual[key])<1e-9,`${source.id}: ${key}`);
+  assert.equal(reference.axis,actual.axis);assert.equal(reference.bins.length,actual.bins.length);
+  reference.bins.forEach((bin,j)=>{assert.ok(Math.abs(bin[0]-actual.bins[j][0])<1e-9);assert.ok(Math.abs(bin[1]-actual.bins[j][1])<1e-9);});captures++;}}
+const changed=structuredClone(data.sessions[0]);changed.events[0].samples[0][2]+=.1;
+await assert.rejects(verifySession({schema:'knockline-session-v1',session:changed}),/checksum/);
+const unordered=structuredClone(data.sessions[0]);unordered.events[0].samples[1][1]=0;
+await assert.rejects(verifySession({schema:'knockline-session-v1',session:unordered}),/increase/);
+const oversized=structuredClone(data.sessions[0]);oversized.events[0].samples=Array(802).fill(oversized.events[0].samples[0]);
+await assert.rejects(verifySession({schema:'knockline-session-v1',session:oversized}),/size/);
+const irregular=structuredClone(data.sessions[0].events[0].samples);irregular[90][1]+=7e6;
+assert.equal(analyze(irregular,50).spectrum_valid,false);
+assert.equal(analyze(irregular,50).dominant_hz,null);
+assert.equal(await digestSamples([[1,0,-0,0,1,-0]]),await digestSamples([[1,0,0,-0,1,0]]));
+console.log(`${captures} capture checksums and Python/browser spectra agree; corrupt, unordered, oversized and irregular captures checked.`);

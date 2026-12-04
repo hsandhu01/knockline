@@ -1,0 +1,6 @@
+[project]
+name = "knockline"
+version = "1.0.0"
+description = "Pre-trigger motion capture and inspection for Linux accelerometers"
+requires-python = ">=3.10"
+dependencies = []
