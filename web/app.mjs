@@ -53,10 +53,10 @@ $('#session-file').addEventListener('change',async e=>{const file=e.target.files
  try{if(file.size>16*1024*1024)throw Error('Choose an export smaller than 16 MB.');const data=JSON.parse(await file.text()),session=await verifySession(data);session.local=false;sessions.push(session);selectSession(sessions.length-1);notice('Recording verified and opened locally. No file was uploaded.');}
  catch(error){notice(error.message,true);}finally{e.target.value='';}
 });
-try{const response=await fetch('/demo.json');if(!response.ok)throw Error('Example recordings could not be loaded.');const data=await response.json();
+try{const response=await fetch('./demo.json');if(!response.ok)throw Error('Example recordings could not be loaded.');const data=await response.json();
  if(data.schema!=='knockline-demo-v1'||!Array.isArray(data.sessions)||data.sessions.length>10)throw Error('Invalid demo bundle.');
  for(const session of data.sessions)sessions.push(await verifySession({schema:'knockline-session-v1',session}));
- try{const local=await fetch('/api/session');if(local.ok&&local.headers.get('content-type')?.includes('application/json')){const session=await verifySession(await local.json());session.local=true;sessions.push(session);selected=sessions.length-1;}}
+ try{const local=await fetch('./api/session');if(local.ok&&local.headers.get('content-type')?.includes('application/json')){const session=await verifySession(await local.json());session.local=true;sessions.push(session);selected=sessions.length-1;}}
  catch(error){notice('The local session could not be verified: '+error.message,true);}
  selectSession(selected);
 }catch(error){$('#workspace').innerHTML='<div class="empty-state"><h2>Recording unavailable</h2><p>Reload the page to try again.</p></div>';notice(error.message,true);}

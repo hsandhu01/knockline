@@ -4,7 +4,7 @@
 
 A standalone hardware and signal-processing project by Harry Sandhu.
 
-[Explore the public inspector](https://knockline-hsandhu.sandhu007.chatgpt.site) · [Connect a sensor](docs/hardware.md) · [Capture semantics](docs/architecture.md)
+[Explore the public inspector](https://hsandhu01.github.io/knockline/) · [Connect a sensor](docs/hardware.md) · [Capture semantics](docs/architecture.md)
 
 ![Knockline signal workbench with a synthetic tap recording](docs/desktop.png)
 
